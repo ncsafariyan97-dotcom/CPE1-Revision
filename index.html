@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPE Interactive Quiz - Ensieh Safariyan</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+            backdrop-filter: blur(20px);
+            animation: slideIn 0.8s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+        
+        .teacher-name {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+        
+        .student-select {
+            margin-bottom: 30px;
+        }
+        
+        .student-select h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 1.3rem;
+        }
+        
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .student-btn {
+            padding: 15px 20px;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+            transition: all 0.3s ease;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        
+        .student-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .student-btn.selected {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .start-btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Vazirmatn', sans-serif;
+            margin-top: 20px;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.5);
+        }
+        
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .quiz-area {
+            display: none;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #f5f7fa, #e4e8ec);
+            border-radius: 15px;
+        }
+        
+        .quiz-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .quiz-info span {
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .timer.warning {
+            color: #e74c3c;
+            animation: shake 0.5s infinite;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .question-type {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+        
+        .type-grammar { background: #e3f2fd; color: #1976d2; }
+        .type-vocab { background: #f3e5f5; color: #7b1fa2; }
+        .type-phrasal { background: #e8f5e9; color: #388e3c; }
+        .type-collocation { background: #fff3e0; color: #f57c00; }
+        .type-simile { background: #fce4ec; color: #c2185b; }
+        .type-loan { background: #e0f2f1; color: #00796b; }
+        .type-pos { background: #fbe9e7; color: #d84315; }
+        
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+        
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: 'Vazirmatn', sans-serif;
+            text-align: right;
+        }
+        
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(-5px);
+        }
+        
+        .option-btn.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .option-btn.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .option-btn.disabled {
+            pointer-events: none;
+        }
+        
+        .fill-blank-area {
+            margin-top: 20px;
+        }
+        
+        .fill-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-family: 'Vazirmatn', sans-serif;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+        
+        .fill-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+        }
+        
+        .fill-input.correct-answer {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+        
+        .fill-input.wrong-answer {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .submit-fill-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-fill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tf-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .tf-btn {
+            padding: 15px 40px;
+            border: 3px solid;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+        
+        .tf-true {
+            border-color: #4caf50;
+            color: #4caf50;
+            background: white;
+        }
+        
+        .tf-true:hover, .tf-true.selected-correct {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .tf-false {
+            border-color: #f44336;
+            color: #f44336;
+            background: white;
+        }
+        
+        .tf-false:hover, .tf-false.selected-correct {
+            background: #f44336;
+            color: white;
+        }
+        
+        .feedback {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+        
+        .feedback.wrong {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+        
+        .next-btn {
+            display: none;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .results-area {
+            display: none;
+            text-align: center;
+        }
+        
+        .results-area h2 {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            color: white;
+            font-size: 3rem;
+            font-weight: 900;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            animation: scaleIn 0.5s ease;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        .score-text {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+        
+        .leaderboard {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .leaderboard h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .leaderboard-item.current {
+            border: 3px solid #667eea;
+            background: #f0f3ff;
+        }
+        
+        .rank {
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #667eea;
+            width: 40px;
+        }
+        
+        .leaderboard-name {
+            font-weight: 700;
+            flex: 1;
+            text-align: right;
+            margin: 0 15px;
+        }
+        
+        .leaderboard-score {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Vazirmatn', sans-serif;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+        
+        .hint-text {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .stars {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .header h1 { font-size: 1.8rem; }
+            .question-text { font-size: 1.1rem; }
+            .students-grid { grid-template-columns: repeat(2, 1fr); }
+            .score-circle { width: 150px; height: 150px; font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="startScreen" class="start-screen">
+            <div class="header">
+                <h1>🎯 CPE Interactive Quiz</h1>
+                <p class="subtitle">کوییز تعاملی زبان انگلیسی</p>
+                <div class="teacher-name">👩‍🏫 Ensieh Safariyan</div>
+            </div>
+            
+            <div class="student-select">
+                <h3>👤 نام خود را انتخاب کنید:</h3>
+                <div class="students-grid">
+                    <button class="student-btn" onclick="selectStudent(this, 'Zahra')">Zahra</button>
+                    <button class="student-btn" onclick="selectStudent(this, 'Aysa')">Aysa</button>
+                    <button class="student-btn" onclick="selectStudent(this, 'Atena')">Atena</button>
+                    <button class="student-btn" onclick="selectStudent(this, 'Farnaz')">Farnaz</button>
+                    <button class="student-btn" onclick="selectStudent(this, 'Hasti')">Hasti</button>
+                    <button class="student-btn" onclick="selectStudent(this, 'Ensieh Safariyan')">Ensieh Safariyan</button>
+                </div>
+            </div>
+            
+            <button id="startBtn" class="start-btn" onclick="startQuiz()" disabled>▶️ شروع کوییز</button>
+        </div>
+        
+        <!-- Quiz Area -->
+        <div id="quizArea" class="quiz-area">
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <span id="studentName">Student</span>
+                    <span>|</span>
+                    <span id="questionCounter">سوال ۱ از ۲۰</span>
+                </div>
+                <div id="timer" class="timer">⏱️ ۲۰</div>
+            </div>
+            
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 5%"></div>
+            </div>
+            
+            <div id="questionCard" class="question-card">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+        
+        <!-- Results Area -->
+        <div id="resultsArea" class="results-area">
+            <h2>🎉 نتیجه کوییز</h2>
+            <div class="stars" id="stars"></div>
+            <div class="score-circle" id="scoreCircle">0</div>
+            <div class="score-text" id="scoreText"></div>
+            
+            <div class="leaderboard">
+                <h3>🏆 جدول امتیازات</h3>
+                <div id="leaderboardList"></div>
+            </div>
+            
+            <button class="restart-btn" onclick="restartQuiz()">🔄 کوییز جدید</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== QUESTIONS DATABASE =====
+        const allQuestions = [
+            // ===== GRAMMAR - CONDITIONAL =====
+            {
+                type: 'grammar',
+                subtype: 'conditional',
+                questionType: 'mcq',
+                question: 'If I _____ rich, I would buy a mansion.',
+                options: ['am', 'were', 'was', 'be'],
+                correct: 1,
+                explanation: 'Conditional Type 2: If + past simple, would + verb'
+            },
+            {
+                type: 'grammar',
+                subtype: 'conditional',
+                questionType: 'fill',
+                question: 'If she had studied harder, she _____ (pass) the exam.',
+                answer: 'would have passed',
+                acceptable: ['would have passed', 'would\'ve passed'],
+                explanation: 'Conditional Type 3: If + past perfect, would have + past participle'
+            },
+            {
+                type: 'grammar',
+                subtype: 'conditional',
+                questionType: 'mcq',
+                question: 'If it rains tomorrow, I _____ at home.',
+                options: ['stay', 'will stay', 'would stay', 'stayed'],
+                correct: 1,
+                explanation: 'Conditional Type 1: If + present simple, will + verb'
+            },
+            {
+                type: 'grammar',
+                subtype: 'conditional',
+                questionType: 'tf',
+                question: '"If I were you, I would accept the offer" is an example of Conditional Type 3.',
+                correct: false,
+                explanation: 'This is Conditional Type 2 (unreal present/future), not Type 3.'
+            },
+            
+            // ===== GRAMMAR - UNCOUNTABLE NOUNS =====
+            {
+                type: 'grammar',
+                subtype: 'uncountable',
+                questionType: 'mcq',
+                question: 'Which of these is UNCOUNTABLE?',
+                options: ['apple', 'information', 'book', 'chair'],
+                correct: 1,
+                explanation: 'Information is uncountable. We say "some information" not "an information".'
+            },
+            {
+                type: 'grammar',
+                subtype: 'uncountable',
+                questionType: 'fill',
+                question: 'I need some _____ (advice/advices) about my career.',
+                answer: 'advice',
+                acceptable: ['advice'],
+                explanation: 'Advice is uncountable. No plural form.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'uncountable',
+                questionType: 'mcq',
+                question: 'Choose the correct sentence:',
+                options: [
+                    'I have a lot of homeworks.',
+                    'I have a lot of homework.',
+                    'I have many homework.',
+                    'I have much homeworks.'
+                ],
+                correct: 1,
+                explanation: 'Homework is uncountable. Use "a lot of" or "much" with uncountable nouns.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'uncountable',
+                questionType: 'tf',
+                question: 'We can say "two pieces of furniture" because furniture is uncountable.',
+                correct: true,
+                explanation: 'Correct! We use "pieces of" to make uncountable nouns countable.'
+            },
+            
+            // ===== GRAMMAR - PRESENT PERFECT =====
+            {
+                type: 'grammar',
+                subtype: 'present-perfect',
+                questionType: 'mcq',
+                question: 'She _____ to Paris three times.',
+                options: ['went', 'has gone', 'has been', 'goes'],
+                correct: 2,
+                explanation: 'Present Perfect: has been (experience) - "has gone" means she is still there.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'present-perfect',
+                questionType: 'fill',
+                question: 'I _____ (never/see) such a beautiful sunset before.',
+                answer: 'have never seen',
+                acceptable: ['have never seen', '\'ve never seen'],
+                explanation: 'Present Perfect with never: have/has + never + past participle'
+            },
+            {
+                type: 'grammar',
+                subtype: 'present-perfect',
+                questionType: 'mcq',
+                question: 'Which time expression is used with Present Perfect?',
+                options: ['yesterday', 'last week', 'since 2020', 'in 2019'],
+                correct: 2,
+                explanation: '"Since" and "for" are used with Present Perfect. "Yesterday" and "last week" go with Past Simple.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'present-perfect',
+                questionType: 'tf',
+                question: '"I have lived here since 2015" is grammatically correct.',
+                correct: true,
+                explanation: 'Correct! "Since" + specific point in time is used with Present Perfect.'
+            },
+            
+            // ===== GRAMMAR - PAST PERFECT =====
+            {
+                type: 'grammar',
+                subtype: 'past-perfect',
+                questionType: 'mcq',
+                question: 'By the time I arrived, the movie _____.',
+                options: ['started', 'has started', 'had started', 'was starting'],
+                correct: 2,
+                explanation: 'Past Perfect: had + past participle. The movie started BEFORE I arrived.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'past-perfect',
+                questionType: 'fill',
+                question: 'She _____ (already/leave) when I called her.',
+                answer: 'had already left',
+                acceptable: ['had already left', 'had already left.'],
+                explanation: 'Past Perfect: had + already + past participle. She left BEFORE I called.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'past-perfect',
+                questionType: 'tf',
+                question: 'Past Perfect is used for the action that happened FIRST in the past.',
+                correct: true,
+                explanation: 'Correct! Past Perfect shows the earlier of two past actions.'
+            },
+            
+            // ===== VOCABULARY - LOAN WORDS =====
+            {
+                type: 'vocab',
+                subtype: 'loan',
+                questionType: 'mcq',
+                question: '"Saffron", "Pistachio", and "Bazaar" are loan words from which language?',
+                options: ['French', 'Persian', 'Arabic', 'Turkish'],
+                correct: 1,
+                explanation: 'These words originated from Persian (Farsi) and entered English.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'loan',
+                questionType: 'fill',
+                question: 'The word "_____" means a place where goods are sold (from Persian).',
+                answer: 'bazaar',
+                acceptable: ['bazaar', 'Bazaar'],
+                explanation: 'Bazaar comes from Persian "بازار" (bāzār).'
+            },
+            {
+                type: 'vocab',
+                subtype: 'loan',
+                questionType: 'mcq',
+                question: '"Checkmate" comes from Persian "Shah Mat" which means:',
+                options: ['The king is dead', 'The king is helpless', 'The game is over', 'Good move'],
+                correct: 1,
+                explanation: '"Shah Mat" (شاه مات) means "the king is helpless/astonished".'
+            },
+            
+            // ===== VOCABULARY - PHRASAL VERBS =====
+            {
+                type: 'vocab',
+                subtype: 'phrasal',
+                questionType: 'mcq',
+                question: '"Look into" means:',
+                options: ['to search', 'to examine/investigate', 'to watch', 'to find'],
+                correct: 1,
+                explanation: '"Look into" = to examine the facts about a problem or situation.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'phrasal',
+                questionType: 'fill',
+                question: '"Put up with" means to _____ something unpleasant.',
+                answer: 'tolerate',
+                acceptable: ['tolerate', 'endure', 'accept'],
+                explanation: '"Put up with" = to tolerate, accept, or endure something unpleasant.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'phrasal',
+                questionType: 'mcq',
+                question: '"Stand out" means:',
+                options: ['to leave', 'to be easily noticed', 'to stand up', 'to disappear'],
+                correct: 1,
+                explanation: '"Stand out" = to be easily noticed because you are different or better.'
+            },
+            
+            // ===== VOCABULARY - COLLOCATIONS =====
+            {
+                type: 'vocab',
+                subtype: 'collocation',
+                questionType: 'mcq',
+                question: 'Which collocation is correct?',
+                options: [
+                    'make a decision',
+                    'do a decision',
+                    'take a decision',
+                    'have a decision'
+                ],
+                correct: 0,
+                explanation: '"Make a decision" is the correct collocation.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'collocation',
+                questionType: 'fill',
+                question: '"Controlled _____" means chaos that is managed and purposeful.',
+                answer: 'chaos',
+                acceptable: ['chaos', 'Chaos'],
+                explanation: '"Controlled chaos" is an oxymoron - a collocation with opposite meanings.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'collocation',
+                questionType: 'mcq',
+                question: '"_____ silence" means a very loud, noticeable silence.',
+                options: ['Quiet', 'Loud', 'Deafening', 'Soft'],
+                correct: 2,
+                explanation: '"Deafening silence" = a silence that is so noticeable it feels loud.'
+            },
+            
+            // ===== VOCABULARY - SIMILE =====
+            {
+                type: 'vocab',
+                subtype: 'simile',
+                questionType: 'mcq',
+                question: '"Fine as wine" means someone who:',
+                options: ['likes wine', 'becomes more attractive with age', 'is expensive', 'is drunk'],
+                correct: 1,
+                explanation: '"Fine as wine" = someone who becomes more attractive with age.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'simile',
+                questionType: 'fill',
+                question: '"As blind as a _____" is a common simile.',
+                answer: 'bat',
+                acceptable: ['bat', 'Bat'],
+                explanation: '"As blind as a bat" = cannot see well at all.'
+            },
+            
+            // ===== VOCABULARY - MEANING =====
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Dreadful" means:',
+                options: ['wonderful', 'very bad', 'frightening', 'boring'],
+                correct: 1,
+                explanation: '"Dreadful" = very bad, terrible, awful.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'fill',
+                question: '"Penultimate" means _____ from the last.',
+                answer: 'second',
+                acceptable: ['second', '2nd', 'two'],
+                explanation: '"Penultimate" = second from the last'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Misery" means:',
+                options: ['happiness', 'great unhappiness', 'anger', 'confusion'],
+                correct: 1,
+                explanation: '"Misery" = great unhappiness, distress, or suffering.'
+            },
+            
+            // ===== VOCABULARY - PART OF SPEECH =====
+            {
+                type: 'vocab',
+                subtype: 'pos',
+                questionType: 'mcq',
+                question: '"Embroidery" is a:',
+                options: ['Verb', 'Noun', 'Adjective', 'Adverb'],
+                correct: 1,
+                explanation: '"Embroidery" is a noun - the art of decorating fabric with needle and thread.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'pos',
+                questionType: 'fill',
+                question: '"Demean" is a _____ (part of speech).',
+                answer: 'verb',
+                acceptable: ['verb', 'Verb'],
+                explanation: '"Demean" = to cause someone to become less respected (verb).'
+            },
+            {
+                type: 'vocab',
+                subtype: 'pos',
+                questionType: 'mcq',
+                question: '"Acclaim" /əˈkleɪm/ is mainly used as:',
+                options: ['Noun only', 'Verb only', 'Both noun and verb', 'Adjective'],
+                correct: 2,
+                explanation: '"Acclaim" can be both a noun (public praise) and a verb (to praise publicly).'
+            },
+            
+            // ===== MORE VOCABULARY FROM LIST =====
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"The beauty is in the eye of the beholder" means:',
+                options: [
+                    'Beauty is objective',
+                    'Beauty is subjective',
+                    'Eyes are beautiful',
+                    'Beholders are beautiful'
+                ],
+                correct: 1,
+                explanation: 'It means beauty is subjective - different people find different things beautiful.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'fill',
+                question: '"Eye candy" means someone nice to look at but not necessarily _____.',
+                answer: 'interesting',
+                acceptable: ['interesting', 'smart', 'intelligent', 'deep'],
+                explanation: '"Eye candy" = visually attractive but not necessarily interesting or meaningful.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Dressed to kill" means:',
+                options: [
+                    'Wearing dangerous clothes',
+                    'Wearing very stylish clothing',
+                    'Wearing black clothes',
+                    'Wearing casual clothes'
+                ],
+                correct: 1,
+                explanation: '"Dressed to kill" = wearing very stylish or attractive clothing.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'tf',
+                question: '"Gossipmonger" means someone who spreads gossip.',
+                correct: true,
+                explanation: 'Correct! A gossipmonger is someone who spreads rumors and gossip.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Bombard" means:',
+                options: [
+                    'To protect someone',
+                    'To direct many things/questions at someone',
+                    'To ignore someone',
+                    'To praise someone'
+                ],
+                correct: 1,
+                explanation: '"Bombard" = to direct so many things at someone, especially questions.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'fill',
+                question: '"Cornerstone" means the most important or _____ part of something.',
+                answer: 'fundamental',
+                acceptable: ['fundamental', 'basic', 'essential', 'main', 'important'],
+                explanation: '"Cornerstone" = the most important or fundamental part of something.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Conflate" means:',
+                options: ['To separate', 'To combine', 'To destroy', 'To ignore'],
+                correct: 1,
+                explanation: '"Conflate" = to combine two or more things into one.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'tf',
+                question: '"Dogmatism" means being open to new ideas and opinions.',
+                correct: false,
+                explanation: 'Dogmatism means being stubbornly attached to beliefs and unwilling to consider other opinions.'
+            },
+            
+            // ===== MORE GRAMMAR =====
+            {
+                type: 'grammar',
+                subtype: 'conditional',
+                questionType: 'mcq',
+                question: '"If I had known, I would have told you" is:',
+                options: ['Type 1', 'Type 2', 'Type 3', 'Type 0'],
+                correct: 2,
+                explanation: 'Conditional Type 3: If + had + past participle, would have + past participle.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'uncountable',
+                questionType: 'mcq',
+                question: 'Choose the correct sentence:',
+                options: [
+                    'Can I have some informations?',
+                    'Can I have an information?',
+                    'Can I have some information?',
+                    'Can I have many information?'
+                ],
+                correct: 2,
+                explanation: 'Information is uncountable. Use "some" or "a piece of" with uncountable nouns.'
+            },
+            {
+                type: 'grammar',
+                subtype: 'present-perfect',
+                questionType: 'fill',
+                question: 'How long _____ (you/live) here?',
+                answer: 'have you lived',
+                acceptable: ['have you lived', 'have you been living', 've you lived'],
+                explanation: 'Present Perfect: How long + have/has + subject + past participle?'
+            },
+            {
+                type: 'grammar',
+                subtype: 'past-perfect',
+                questionType: 'mcq',
+                question: 'I _____ never _____ such a delicious meal before that day.',
+                options: [
+                    'have / eaten',
+                    'had / eaten',
+                    'did / eat',
+                    'was / eating'
+                ],
+                correct: 1,
+                explanation: 'Past Perfect: had + never + past participle. "Before that day" indicates earlier past.'
+            },
+            
+            // ===== MORE VOCABULARY =====
+            {
+                type: 'vocab',
+                subtype: 'loan',
+                questionType: 'mcq',
+                question: '"Caravan" originally comes from:',
+                options: ['French', 'Persian', 'Arabic', 'Turkish'],
+                correct: 1,
+                explanation: '"Caravan" comes from Persian "کاروان" (kārvān).'
+            },
+            {
+                type: 'vocab',
+                subtype: 'phrasal',
+                questionType: 'mcq',
+                question: '"Far from" means:',
+                options: ['Close to', 'Not at all', 'Very', 'Exactly'],
+                correct: 1,
+                explanation: '"Far from" = not at all, completely opposite (e.g., "Far from perfect").'
+            },
+            {
+                type: 'vocab',
+                subtype: 'collocation',
+                questionType: 'fill',
+                question: '"_____ kindness" means something that seems kind but is actually cruel.',
+                answer: 'cruel',
+                acceptable: ['cruel', 'Cruel'],
+                explanation: '"Cruel kindness" is an oxymoron - opposite words together.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Thoroughly" means:',
+                options: ['Quickly', 'Completely/fully', 'Slowly', 'Partly'],
+                correct: 1,
+                explanation: '"Thoroughly" = completely, fully, carefully, in every detail.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Merely" means:',
+                options: ['Always', 'Just/only', 'Never', 'Sometimes'],
+                correct: 1,
+                explanation: '"Merely" = just, only, simply.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'fill',
+                question: '"Sustain" means to cause or allow something to _____ for a period of time.',
+                answer: 'continue',
+                acceptable: ['continue', 'last', 'persist', 'maintain'],
+                explanation: '"Sustain" = to cause or allow something to continue for a period of time.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Vigour" means:',
+                options: ['Weakness', 'Power/energy', 'Sadness', 'Silence'],
+                correct: 1,
+                explanation: '"Vigour" (British spelling) / "Vigor" (American) = power, energy, strength.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Outlook" means:',
+                options: ['Look out!', 'Perspective/point of view', 'Outside', 'Look inside'],
+                correct: 1,
+                explanation: '"Outlook" = perspective, point of view, or future prospect.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'tf',
+                question: '"She\'s in her prime" means she is at the peak of her abilities or success.',
+                correct: true,
+                explanation: 'Correct! "In her prime" = at the peak of abilities, success, or beauty.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Elaborate" means:',
+                options: ['Simple', 'Containing a lot of careful detail', 'Quick', 'Cheap'],
+                correct: 1,
+                explanation: '"Elaborate" = containing a lot of careful detail or many detailed parts.'
+            },
+            
+            // ===== MILITARY VOCAB =====
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Boots on the ground" refers to:',
+                options: [
+                    'Air force pilots',
+                    'Navy sailors',
+                    'Ground troops',
+                    'Military drones'
+                ],
+                correct: 2,
+                explanation: '"Boots on the ground" = ground troops/soldiers physically present in a conflict zone.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'fill',
+                question: '"Blockade" is an act of war where one party blocks entry to or departure from an enemy\'s _____.',
+                answer: 'territory',
+                acceptable: ['territory', 'area', 'land', 'region'],
+                explanation: '"Blockade" = blocking entry/departure from a defined part of enemy territory.'
+            },
+            {
+                type: 'vocab',
+                subtype: 'meaning',
+                questionType: 'mcq',
+                question: '"Propaganda" means:',
+                options: [
+                    'True news',
+                    'Information to promote a political cause',
+                    'Military weapons',
+                    'Peace talks'
+                ],
+                correct: 1,
+                explanation: '"Propaganda" = information, especially biased, used to promote a political cause or point of view.'
+            },
+            
+            // ===== COMMON MISTAKES =====
+            {
+                type: 'grammar',
+                subtype: 'common',
+                questionType: 'tf',
+                question: '"They didn\'t told us" is grammatically correct.',
+                correct: false,
+                explanation: 'Incorrect! After "didn\'t", use the base form: "They didn\'t tell us".'
+            },
+            {
+                type: 'grammar',
+                subtype: 'common',
+                questionType: 'mcq',
+                question: 'Choose the correct sentence:',
+                options: [
+                    'They didn\'t told us.',
+                    'They didn\'t tell us.',
+                    'They don\'t told us.',
+                    'They doesn\'t tell us.'
+                ],
+                correct: 1,
+                explanation: 'After "did/didn\'t", always use the base form of the verb (tell, not told).'
+            }
+        ];
+
+        // ===== GAME STATE =====
+        let currentStudent = '';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 20;
+        let answered = false;
+        let leaderboard = JSON.parse(localStorage.getItem('cpeQuizLeaderboard')) || {};
+        const QUESTIONS_PER_QUIZ = 20;
+        const TIME_PER_QUESTION = 20;
+
+        // ===== FUNCTIONS =====
+        function selectStudent(btn, name) {
+            document.querySelectorAll('.student-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            currentStudent = name;
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function startQuiz() {
+            if (!currentStudent) return;
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            document.getElementById('resultsArea').style.display = 'none';
+            
+            // Select random questions
+            currentQuestions = shuffleArray(allQuestions).slice(0, QUESTIONS_PER_QUIZ);
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            timeLeft = TIME_PER_QUESTION;
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const card = document.getElementById('questionCard');
+            
+            // Update header
+            document.getElementById('studentName').textContent = currentStudent;
+            document.getElementById('questionCounter').textContent = 
+                `سوال ${currentQuestionIndex + 1} از ${QUESTIONS_PER_QUIZ}`;
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / QUESTIONS_PER_QUIZ) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Type labels
+            const typeLabels = {
+                'grammar': 'گرامر',
+                'vocab': 'لغت',
+                'conditional': 'Conditional',
+                'uncountable': 'Uncountable Nouns',
+                'present-perfect': 'Present Perfect',
+                'past-perfect': 'Past Perfect',
+                'common': 'Common Mistakes',
+                'loan': 'Loan Words',
+                'phrasal': 'Phrasal Verbs',
+                'collocation': 'Collocations',
+                'simile': 'Simile',
+                'meaning': 'معنی لغت',
+                'pos': 'Part of Speech'
+            };
+            
+            let typeClass = 'type-' + q.type;
+            if (q.subtype) typeClass = 'type-' + q.subtype;
+            
+            let typeText = typeLabels[q.subtype] || typeLabels[q.type] || q.type;
+            
+            let html = `<span class="question-type ${typeClass}">${typeText}</span>`;
+            html += `<div class="question-text">${q.question}</div>`;
+            
+            if (q.questionType === 'mcq') {
+                html += '<div class="options-grid">';
+                q.options.forEach((opt, idx) => {
+                    html += `<button class="option-btn" onclick="selectOption(${idx})">${String.fromCharCode(1570 + idx)}) ${opt}</button>`;
+                });
+                html += '</div>';
+            } else if (q.questionType === 'fill') {
+                html += `<div class="fill-blank-area">`;
+                html += `<input type="text" id="fillInput" class="fill-input" placeholder="پاسخ خود را اینجا بنویسید..." onkeypress="if(event.key==='Enter')submitFill()">`;
+                html += `<button class="submit-fill-btn" onclick="submitFill()">✓ ثبت پاسخ</button>`;
+                html += `<div class="hint-text">راهنمایی: ${q.question.includes('(') ? 'کلمه مناسب را بنویسید' : 'پاسخ را به انگلیسی بنویسید'}</div>`;
+                html += `</div>`;
+            } else if (q.questionType === 'tf') {
+                html += `<div class="tf-buttons">`;
+                html += `<button class="tf-btn tf-true" onclick="selectTF(true)">✓ درست</button>`;
+                html += `<button class="tf-btn tf-false" onclick="selectTF(false)">✗ نادرست</button>`;
+                html += `</div>`;
+            }
+            
+            html += `<div id="feedback" class="feedback"></div>`;
+            html += `<button id="nextBtn" class="next-btn" onclick="nextQuestion()">سوال بعدی →</button>`;
+            
+            card.innerHTML = html;
+            card.style.animation = 'none';
+            setTimeout(() => card.style.animation = 'fadeIn 0.5s ease', 10);
+            
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = '⏱️ ' + timeLeft;
+            timerEl.classList.remove('warning');
+            
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = '⏱️ ' + timeLeft;
+                
+                if (timeLeft <= 5) {
+                    timerEl.classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (!answered) {
+                        showFeedback(false, 'زمان تمام شد! ⏰');
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectOption(idx) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, i) => {
+                btn.classList.add('disabled');
+                if (i === q.correct) {
+                    btn.classList.add('correct');
+                } else if (i === idx && i !== q.correct) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            const isCorrect = idx === q.correct;
+            if (isCorrect) score++;
+            
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function submitFill() {
+            if (answered) return;
+            
+            const input = document.getElementById('fillInput');
+            const userAnswer = input.value.trim().toLowerCase();
+            
+            if (!userAnswer) return;
+            
+            answered = true;
+            clearInterval(timer);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = q.acceptable.some(ans => userAnswer === ans.toLowerCase());
+            
+            if (isCorrect) {
+                input.classList.add('correct-answer');
+                score++;
+            } else {
+                input.classList.add('wrong-answer');
+            }
+            
+            showFeedback(isCorrect, q.explanation + (isCorrect ? '' : ` <br><strong>پاسخ صحیح: ${q.answer}</strong>`));
+        }
+
+        function selectTF(answer) {
+            if (answered) return;
+            answered = true;
+            clearInterval(timer);
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = answer === q.correct;
+            
+            const buttons = document.querySelectorAll('.tf-btn');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            if (q.correct) {
+                buttons[0].classList.add('selected-correct');
+            } else {
+                buttons[1].classList.add('selected-correct');
+            }
+            
+            if (!isCorrect) {
+                if (answer) {
+                    buttons[0].style.background = '#ffebee';
+                    buttons[0].style.color = '#c62828';
+                } else {
+                    buttons[1].style.background = '#ffebee';
+                    buttons[1].style.color = '#c62828';
+                }
+            } else {
+                score++;
+            }
+            
+            showFeedback(isCorrect, q.explanation);
+        }
+
+        function showFeedback(isCorrect, message) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+            feedback.innerHTML = (isCorrect ? '✅ آفرین! ' : '❌ ') + message;
+            feedback.style.display = 'block';
+            
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= QUESTIONS_PER_QUIZ) {
+                showResults();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('resultsArea').style.display = 'block';
+            
+            const percentage = Math.round((score / QUESTIONS_PER_QUIZ) * 100);
+            
+            // Stars
+            let stars = '';
+            if (percentage >= 90) stars = '⭐⭐⭐⭐⭐';
+            else if (percentage >= 80) stars = '⭐⭐⭐⭐';
+            else if (percentage >= 70) stars = '⭐⭐⭐';
+            else if (percentage >= 60) stars = '⭐⭐';
+            else stars = '⭐';
+            
+            document.getElementById('stars').textContent = stars;
+            document.getElementById('scoreCircle').textContent = percentage + '%';
+            
+            let message = '';
+            if (percentage >= 90) message = '🏆 عالی! تو واقعاً حرفه‌ای هستی!';
+            else if (percentage >= 80) message = '👏 خیلی خوب! ادامه بده!';
+            else if (percentage >= 70) message = '👍 خوبه! می‌تونی بهتر شی!';
+            else if (percentage >= 60) message = '💪 تلاش خوبی بود! بیشتر تمرین کن!';
+            else message = '📚 نیاز به تمرین بیشتر داری! ادامه بده!';
+            
+            document.getElementById('scoreText').innerHTML = 
+                `${currentStudent} عزیز<br>شما ${score} سوال از ${QUESTIONS_PER_QUIZ} را درست پاسخ دادید.<br>${message}`;
+            
+            // Save to leaderboard
+            if (!leaderboard[currentStudent] || score > leaderboard[currentStudent]) {
+                leaderboard[currentStudent] = score;
+                localStorage.setItem('cpeQuizLeaderboard', JSON.stringify(leaderboard));
+            }
+            
+            // Show leaderboard
+            const sorted = Object.entries(leaderboard).sort((a, b) => b[1] - a[1]);
+            let lbHtml = '';
+            sorted.forEach(([name, s], idx) => {
+                const isCurrent = name === currentStudent;
+                lbHtml += `
+                    <div class="leaderboard-item ${isCurrent ? 'current' : ''}">
+                        <span class="rank">#${idx + 1}</span>
+                        <span class="leaderboard-name">${name}</span>
+                        <span class="leaderboard-score">${s}/${QUESTIONS_PER_QUIZ}</span>
+                    </div>
+                `;
+            });
+            document.getElementById('leaderboardList').innerHTML = lbHtml;
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsArea').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+            document.querySelectorAll('.student-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('startBtn').disabled = true;
+            currentStudent = '';
+        }
+    </script>
+</body>
+</html>
